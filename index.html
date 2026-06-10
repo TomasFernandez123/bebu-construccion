@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bebu – Construcción y Remodelación</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0f1b2d;
+      --navy2:   #162035;
+      --charcoal:#1e2a3a;
+      --surface: #243347;
+      --orange:  #f07020;
+      --orange2: #d95f10;
+      --light:   #e8edf3;
+      --muted:   #8fa0b4;
+      --white:   #ffffff;
+      --radius:  6px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font); background: var(--navy); color: var(--light); line-height: 1.6; }
+    a { text-decoration: none; color: inherit; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+    .section-label {
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase; color: var(--orange); margin-bottom: 12px;
+    }
+    .section-title { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 800; line-height: 1.2; color: var(--white); margin-bottom: 16px; }
+    .section-sub { color: var(--muted); max-width: 540px; font-size: 1rem; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(15,27,45,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.02em; color: var(--white); }
+    .brand span { color: var(--orange); }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a { font-size: 0.88rem; font-weight: 600; color: var(--muted); transition: color 0.2s; }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--orange); color: var(--white) !important;
+      padding: 9px 18px; border-radius: var(--radius);
+      font-size: 0.85rem !important; font-weight: 700 !important; transition: background 0.2s !important;
+    }
+    .nav-cta:hover { background: var(--orange2) !important; }
+    @media (max-width: 640px) { .nav-links { display: none; } }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; padding-top: 64px;
+      background:
+        linear-gradient(135deg, rgba(15,27,45,0.97) 0%, rgba(15,27,45,0.80) 60%, rgba(240,112,32,0.12) 100%),
+        url('https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1400&q=80') center/cover no-repeat;
+      position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+      background: linear-gradient(to bottom, transparent, var(--navy)); pointer-events: none;
+    }
+    .hero-content { position: relative; z-index: 1; padding: 80px 0; max-width: 680px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(240,112,32,0.15); border: 1px solid rgba(240,112,32,0.35);
+      color: var(--orange); font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 14px;
+      border-radius: 40px; margin-bottom: 28px;
+    }
+    .hero-badge::before {
+      content: ''; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--orange); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.4)} }
+
+    .hero h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 900; line-height: 1.1; color: var(--white); margin-bottom: 22px; }
+    .hero h1 em { font-style: normal; color: var(--orange); }
+    .hero-sub { font-size: 1.05rem; color: var(--muted); margin-bottom: 40px; max-width: 520px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--orange); color: var(--white); font-weight: 700; font-size: 1rem;
+      padding: 15px 28px; border-radius: var(--radius); transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 20px rgba(240,112,32,0.35);
+    }
+    .btn-primary:hover { background: var(--orange2); transform: translateY(-2px); }
+    .btn-outline {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 2px solid rgba(255,255,255,0.18); color: var(--white); font-weight: 600; font-size: 0.95rem;
+      padding: 13px 24px; border-radius: var(--radius); transition: border-color 0.2s, background 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--orange); background: rgba(240,112,32,0.08); }
+
+    .hero-stats {
+      display: flex; gap: 40px; margin-top: 60px; padding-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .stat-val { font-size: 2rem; font-weight: 900; color: var(--white); line-height: 1; }
+    .stat-val span { color: var(--orange); }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+    .hero-scroll {
+      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%); z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      color: var(--muted); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    }
+    .scroll-arrow {
+      width: 28px; height: 28px; border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+
+    .divider { height: 3px; background: linear-gradient(90deg, var(--orange) 0%, transparent 100%); }
+
+    /* SERVICES */
+    .services { padding: 100px 0; background: var(--navy2); }
+    .services-header { margin-bottom: 60px; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2px; border-radius: 10px; overflow: hidden; }
+    .service-card { background: var(--charcoal); padding: 36px 28px; transition: background 0.25s; position: relative; overflow: hidden; }
+    .service-card::before {
+      content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%;
+      background: var(--orange); transform: scaleY(0); transform-origin: bottom; transition: transform 0.3s;
+    }
+    .service-card:hover { background: var(--surface); }
+    .service-card:hover::before { transform: scaleY(1); }
+    .service-icon {
+      width: 52px; height: 52px; background: rgba(240,112,32,0.12); border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 20px; font-size: 1.5rem;
+    }
+    .service-title { font-size: 1.05rem; font-weight: 700; color: var(--white); margin-bottom: 10px; }
+    .service-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+
+    /* GALLERY */
+    .gallery { padding: 100px 0; background: var(--navy); }
+    .gallery-header { margin-bottom: 50px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .gallery-item { background: var(--charcoal); border-radius: 6px; overflow: hidden; position: relative; aspect-ratio: 4/3; }
+    .gallery-item:nth-child(1) { grid-column: span 2; aspect-ratio: 16/9; }
+    .gallery-item:nth-child(5) { grid-column: span 2; aspect-ratio: 16/9; }
+    .gallery-item img { transition: transform 0.5s; }
+    .gallery-item:hover img { transform: scale(1.05); }
+    .gallery-placeholder {
+      width: 100%; height: 100%; background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted);
+    }
+    .gallery-placeholder .ph-icon { font-size: 2rem; opacity: 0.4; }
+    .gallery-placeholder .ph-text { font-size: 0.75rem; opacity: 0.5; letter-spacing: 0.05em; }
+    @media (max-width: 700px) {
+      .gallery-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-item:nth-child(1), .gallery-item:nth-child(5) { grid-column: span 2; aspect-ratio: 16/9; }
+    }
+    @media (max-width: 440px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item:nth-child(1), .gallery-item:nth-child(5) { grid-column: span 1; }
+    }
+
+    /* WHY */
+    .why { padding: 100px 0; background: var(--charcoal); }
+    .why-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    @media (max-width: 768px) { .why-inner { grid-template-columns: 1fr; gap: 40px; } }
+    .why-visual { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 4/3; background: var(--surface); }
+    .why-visual-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 5rem; opacity: 0.12; }
+    .why-accent { position: absolute; bottom: -1px; left: -1px; width: 50%; height: 5px; background: var(--orange); }
+    .features-list { list-style: none; margin-top: 30px; display: flex; flex-direction: column; gap: 18px; }
+    .feature-item { display: flex; align-items: flex-start; gap: 14px; }
+    .feature-check {
+      width: 26px; height: 26px; min-width: 26px;
+      background: rgba(240,112,32,0.15); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-top: 1px; font-size: 0.75rem; color: var(--orange); font-weight: 900;
+    }
+    .feature-text strong { display: block; color: var(--white); font-size: 0.95rem; font-weight: 700; }
+    .feature-text span { color: var(--muted); font-size: 0.85rem; }
+
+    /* CONTACT */
+    .contact { padding: 100px 0; background: var(--navy2); }
+    .contact-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+    @media (max-width: 768px) { .contact-inner { grid-template-columns: 1fr; gap: 50px; } }
+    .contact-info-item { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 28px; }
+    .contact-icon {
+      width: 44px; height: 44px; min-width: 44px; background: rgba(240,112,32,0.12);
+      border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+    }
+    .contact-info-item h4 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .contact-info-item p, .contact-info-item a { color: var(--white); font-size: 1rem; font-weight: 600; }
+    .contact-info-item a:hover { color: var(--orange); }
+
+    .whatsapp-block {
+      background: var(--surface); border-radius: 10px; padding: 36px 32px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .whatsapp-block h3 { font-size: 1.3rem; font-weight: 800; color: var(--white); margin-bottom: 8px; }
+    .whatsapp-block p { color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; }
+    .btn-whatsapp {
+      display: inline-flex; align-items: center; gap: 10px; background: #25d366; color: var(--white);
+      font-weight: 700; font-size: 1rem; padding: 15px 28px; border-radius: var(--radius);
+      transition: background 0.2s, transform 0.15s; box-shadow: 0 4px 20px rgba(37,211,102,0.3);
+      width: 100%; justify-content: center;
+    }
+    .btn-whatsapp:hover { background: #1fb855; transform: translateY(-2px); }
+    .whatsapp-note { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 14px; }
+
+    /* FOOTER */
+    footer { background: var(--navy); border-top: 1px solid rgba(255,255,255,0.06); padding: 28px 20px; text-align: center; }
+    footer p { color: var(--muted); font-size: 0.82rem; }
+    footer strong { color: var(--orange); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="container nav-inner">
+      <div class="brand">Bebu<span>.</span></div>
+      <ul class="nav-links">
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#trabajos">Trabajos</a></li>
+        <li><a href="#nosotros">Nosotros</a></li>
+        <li><a class="nav-cta" href="https://wa.me/5491100000000?text=Hola%20Bebu%2C%20quiero%20consultar%20por%20un%20presupuesto" target="_blank">Presupuesto</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">Construcción &amp; Remodelación</div>
+        <h1>Tu obra, hecha<br />con <em>precisión</em> y<br />experiencia real.</h1>
+        <p class="hero-sub">Albañilería general, renovaciones de casas y departamentos, pisos y revestimientos en todo Buenos Aires y alrededores.</p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="https://wa.me/5491100000000?text=Hola%20Bebu%2C%20quiero%20pedir%20un%20presupuesto" target="_blank">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Pedí tu presupuesto
+          </a>
+          <a class="btn-outline" href="#servicios">
+            Ver servicios
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div><div class="stat-val">15<span>+</span></div><div class="stat-label">Años de experiencia</div></div>
+          <div><div class="stat-val">300<span>+</span></div><div class="stat-label">Obras realizadas</div></div>
+          <div><div class="stat-val">100<span>%</span></div><div class="stat-label">Garantía de trabajo</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-arrow">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SERVICES -->
+  <section class="services" id="servicios">
+    <div class="container">
+      <div class="services-header">
+        <span class="section-label">Lo que hacemos</span>
+        <h2 class="section-title">Servicios de construcción<br />y remodelación</h2>
+        <p class="section-sub">Trabajamos en proyectos residenciales de todo tipo, desde pequeñas reparaciones hasta renovaciones completas.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 12-8.5 8.5c-.83.83-2.17.83-3 0 0 0 0 0 0 0a2.12 2.12 0 0 1 0-3L12 9"/><path d="M17.64 15 22 10.64"/><path d="m20.91 11.7-1.25-1.25c-.6-.6-.93-1.4-.93-2.25v-.86L16 4.6V3.86c0-.85-.33-1.65-.93-2.25l-1.25-1.25c-.64-.64-1.68-.64-2.32 0l-4.22 4.22c-.64.64-.64 1.68 0 2.32l1.25 1.25c.6.6.93 1.4.93 2.25v.86l2.72 2.72.86.86c.86 0 1.65.33 2.25.93l1.25 1.25c.64.64 1.68.64 2.32 0Z"/></svg>
+          </div>
+          <h3 class="service-title">Albañilería General</h3>
+          <p class="service-desc">Construcción y refacción de paredes, tabiques, revoques, contrapisos y trabajos de mampostería en general.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          </div>
+          <h3 class="service-title">Renovación de Casas</h3>
+          <p class="service-desc">Reforma integral de viviendas: cocinas, baños, ambientes, ampliaciones y adecuaciones funcionales.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>
+          </div>
+          <h3 class="service-title">Renovación de Departamentos</h3>
+          <p class="service-desc">Remodelación completa de unidades: redistribución de espacios, terminaciones de calidad y coordinación de gremios.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          </div>
+          <h3 class="service-title">Pisos: Porcelanato y Cerámica</h3>
+          <p class="service-desc">Colocación de pisos porcelanato, cerámico y materiales especiales con acabados de alta precisión.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          </div>
+          <h3 class="service-title">Pisos de Cemento</h3>
+          <p class="service-desc">Microcemento, cemento alisado y cemento a la vista. Acabados modernos y duraderos para interiores y exteriores.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/></svg>
+          </div>
+          <h3 class="service-title">Revestimientos de Paredes</h3>
+          <p class="service-desc">Aplicación de azulejos, porcelanato en pared, piedra, madera y otros materiales decorativos y funcionales.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- GALLERY -->
+  <section class="gallery" id="trabajos">
+    <div class="container">
+      <div class="gallery-header">
+        <span class="section-label">Nuestros trabajos</span>
+        <h2 class="section-title">Galería de obras realizadas</h2>
+        <p class="section-sub">Cada proyecto es único. Así se ven algunos de nuestros trabajos terminados.</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item"><div class="gallery-placeholder"><span class="ph-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="ph-text">Renovación completa</span></div></div>
+        <div class="gallery-item"><div class="gallery-placeholder"><span class="ph-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="ph-text">Piso porcelanato</span></div></div>
+        <div class="gallery-item"><div class="gallery-placeholder"><span class="ph-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="ph-text">Revestimiento pared</span></div></div>
+        <div class="gallery-item"><div class="gallery-placeholder"><span class="ph-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="ph-text">Baño renovado</span></div></div>
+        <div class="gallery-item"><div class="gallery-placeholder"><span class="ph-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="ph-text">Cocina reformada</span></div></div>
+        <div class="gallery-item"><div class="gallery-placeholder"><span class="ph-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="ph-text">Microcemento</span></div></div>
+        <div class="gallery-item"><div class="gallery-placeholder"><span class="ph-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="ph-text">Albañilería exterior</span></div></div>
+        <div class="gallery-item"><div class="gallery-placeholder"><span class="ph-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg></span><span class="ph-text">Departamento terminado</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY US -->
+  <section class="why" id="nosotros">
+    <div class="container">
+      <div class="why-inner">
+        <div class="why-visual">
+          <div class="why-visual-placeholder">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
+          </div>
+          <div class="why-accent"></div>
+        </div>
+        <div>
+          <span class="section-label">Por qué elegirnos</span>
+          <h2 class="section-title">Más de 15 años construyendo confianza</h2>
+          <p class="section-sub">En Bebu trabajamos con materiales de primera calidad y un equipo comprometido con cada detalle.</p>
+          <ul class="features-list">
+            <li class="feature-item"><div class="feature-check">✓</div><div class="feature-text"><strong>Presupuesto sin cargo</strong><span>Te visitamos, evaluamos el trabajo y presupuestamos sin compromiso.</span></div></li>
+            <li class="feature-item"><div class="feature-check">✓</div><div class="feature-text"><strong>Materiales de primera calidad</strong><span>Trabajamos solo con proveedores de confianza y materiales certificados.</span></div></li>
+            <li class="feature-item"><div class="feature-check">✓</div><div class="feature-text"><strong>Cumplimiento de plazos</strong><span>Respetamos los tiempos acordados y mantenemos comunicación constante.</span></div></li>
+            <li class="feature-item"><div class="feature-check">✓</div><div class="feature-text"><strong>Garantía en cada trabajo</strong><span>Respaldamos nuestra mano de obra. Si algo falla, volvemos sin costo extra.</span></div></li>
+            <li class="feature-item"><div class="feature-check">✓</div><div class="feature-text"><strong>Zona Buenos Aires y GBA</strong><span>Cubrimos Capital Federal y Gran Buenos Aires sin costos adicionales de traslado.</span></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contacto">
+    <div class="container">
+      <div style="margin-bottom:50px;">
+        <span class="section-label">Contacto</span>
+        <h2 class="section-title">Hablemos de tu proyecto</h2>
+        <p class="section-sub">Contanos qué necesitás y te respondemos a la brevedad con un presupuesto a medida.</p>
+      </div>
+      <div class="contact-inner">
+        <div>
+          <div class="contact-info-item">
+            <div class="contact-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </div>
+            <div><h4>Teléfono</h4><a href="tel:+5491100000000">+54 9 11 0000-0000</a></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </div>
+            <div><h4>WhatsApp</h4><a href="https://wa.me/5491100000000" target="_blank">+54 9 11 0000-0000</a></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div><h4>Zona de trabajo</h4><p>Capital Federal y Gran Buenos Aires</p></div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div><h4>Horario de atención</h4><p>Lunes a Viernes · 8:00 – 18:00 hs</p></div>
+          </div>
+        </div>
+        <div class="whatsapp-block">
+          <h3>¿Necesitás un presupuesto?</h3>
+          <p>Escribinos por WhatsApp y te respondemos en el día. Contanos el tipo de trabajo, la zona y el tamaño aproximado del proyecto.</p>
+          <a class="btn-whatsapp" href="https://wa.me/5491100000000?text=Hola%20Bebu%2C%20quiero%20solicitar%20un%20presupuesto%20para%20un%20trabajo%20de%20construcci%C3%B3n%2Fremodelaci%C3%B3n." target="_blank">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Escribir por WhatsApp
+          </a>
+          <p class="whatsapp-note">Respondemos dentro de las 2 horas en horario laboral</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2024 <strong>Bebu</strong> – Construcción &amp; Remodelación · Buenos Aires, Argentina</p>
+  </footer>
+
+</body>
+</html>
